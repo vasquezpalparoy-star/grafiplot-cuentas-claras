@@ -8,3 +8,10 @@ section>button+button{margin-top:10px}
 section p{overflow-wrap:anywhere}
 section h2{margin-bottom:16px}
 button:focus-visible{outline:3px solid #151515;outline-offset:2px}
+
+.work-pickers{margin-bottom:12px;padding:16px 20px}.work-pickers label:last-child{margin-bottom:0}
+nav.work-tabs{gap:8px}
+nav.work-tabs button{font-size:clamp(.83rem,3.6vw,1rem);min-height:58px;border:1px solid #d7cbd1}
+.mark-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mark-buttons .mark-exit{border:2px solid #c41434;background:white;color:#a91630}
+.work-hours{display:flex;gap:6px 18px;flex-wrap:wrap;background:#f6f3f4;border-radius:10px;padding:12px;font-size:.93rem}.work-hours>strong{width:100%}
