@@ -1,7 +1,7 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {todayLima} from '../../lib/model';
-import {clockRuns,formatMinutes,type ClockMark} from '../../lib/clock-hours';
+import {clockRuns,formatMinutes,pendingExitWorkers,type ClockMark} from '../../lib/clock-hours';
 import './style.css';
 const base='https://gyvztqpvgtinxoqhyfbw.supabase.co/rest/v1/rpc/grafiplot_worker_';
 const apiKey='sb_publishable_m5tDCWoaiu-xP-lezwd3Lg_rlUfq118';
@@ -17,6 +17,8 @@ function App(){
  const [section,setSection]=useState('asistencia'),[worker,setWorker]=useState(''),[opening,setOpening]=useState(''),[counted,setCounted]=useState('');
  const [concept,setConcept]=useState(''),[amount,setAmount]=useState(''),[method,setMethod]=useState('efectivo');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const closeDialog=useRef<HTMLDialogElement>(null);
+ const [pendingExits,setPendingExits]=useState<string[]>([]);
  const [pending,setPending]=useState<{id:string;label:string}[]>([]);
  const admin=new URLSearchParams(location.search).has('activar');
  async function refresh(quiet=false){try{const s=await rpc('status',{p_token:token}) as Status;setStatus(s);setWorker(w=>s.workers?.some(x=>x.id===w)?w:'');if(!s.authorized)await rpc('register',{p_token:token});if(!quiet)setError('')}catch(e){if(!quiet)setError('No se pudo actualizar la pantalla. Comprueba tu conexión y vuelve a intentarlo.')}}
@@ -29,7 +31,26 @@ function App(){
   setBusy(true);setError('');setNotice('');
   try{await rpc('action',{p_token:token,p_action:action,p_payload:{date:todayLima(),shift,...payload}});setNotice('Guardado correctamente en el sistema');if(action==='gasto'){setConcept('');setAmount('')}await refresh(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
- async function close(){setBusy(true);setError('');try{await rpc('submit',{p_token:token,p_report:{date:todayLima(),shift,counted:Number(counted)}});setNotice('Cierre registrado correctamente');setCounted('');await refresh(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function close(confirmed=false){
+  if(busy||counted===''||!Number.isFinite(Number(counted))||Number(counted)<0)return;
+  setBusy(true);setError('');setNotice('');
+  try{
+   if(!confirmed){
+    const current=await rpc('status',{p_token:token}) as Status;
+    if(!current.authorized)throw Error('Este celular ya no está autorizado.');
+    setStatus(current);
+    const missing=pendingExitWorkers(current.attendance||[],shift);
+    if(missing.length){
+     setPendingExits(missing.map(id=>current.workers?.find(w=>w.id===id)?.name||'Trabajador archivado'));
+     closeDialog.current?.showModal();
+     return;
+    }
+   }
+   await rpc('submit',{p_token:token,p_report:{date:todayLima(),shift,counted:Number(counted)}});
+   closeDialog.current?.close();
+   setNotice('Cierre registrado correctamente');setCounted('');await refresh(true);
+  }catch(e){closeDialog.current?.close();setError((e as Error).message)}finally{setBusy(false)}
+ }
  const sh=status.shifts?.find(x=>x.shift===shift);
  const marks=status.attendance?.filter(x=>x.workerId===worker&&x.shift===shift)||[];
  const run=clockRuns(marks,todayLima())[0];
@@ -46,6 +67,14 @@ function App(){
  {section==='gastos'&&<section><h2>Anotar gasto</h2><label>Descripción<input value={concept} onChange={e=>setConcept(e.target.value)} maxLength={160}/></label><label>Monto S/<input type="number" inputMode="decimal" step="0.01" min="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Forma de pago<select value={method} onChange={e=>setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="transferencia">Transferencia</option></select></label><button disabled={busy||concept.trim().length<3||Number(amount)<=0} onClick={()=>void send('gasto',{id:crypto.randomUUID(),concept,amount,method})}>Guardar gasto en el sistema</button></section>}
  {section==='caja'&&<section><h2>Cierre de turno {shift}</h2><p>Caja inicial: {sh?.opening==null?'Sin registrar':'S/ '+Number(sh.opening).toFixed(2)}</p>{sh?.opening==null?<><label>Efectivo inicial<input type="number" step="0.01" min="0" value={opening} onChange={e=>setOpening(e.target.value)}/></label><button disabled={busy||opening===''} onClick={()=>void send('apertura',{opening})}>Guardar caja inicial</button></>:<><p>Caja final: {sh.counted==null?'Sin registrar':'S/ '+Number(sh.counted).toFixed(2)}</p>{sh.counted==null&&<><label>Todo el efectivo al cierre<input type="number" step="0.01" min="0" value={counted} onChange={e=>setCounted(e.target.value)}/></label><button disabled={busy||counted===''||!Number.isFinite(Number(counted))||Number(counted)<0} onClick={()=>void close()}>Registrar cierre</button></>}</>}</section>}
  </>}
+ <dialog ref={closeDialog} className="close-warning" aria-labelledby="close-warning-title">
+  <div className="warning-icon" aria-hidden="true">!</div>
+  <h2 id="close-warning-title">{pendingExits.length===1?'Falta marcar la salida de '+pendingExits[0]:'Faltan '+pendingExits.length+' salidas'}</h2>
+  {pendingExits.length>1&&<ul>{pendingExits.map((name,i)=><li key={i}>{name}</li>)}</ul>}
+  <p>Puedes cerrar caja. Las horas sin salida quedan pendientes.</p>
+  <button autoFocus onClick={()=>{closeDialog.current?.close();setSection('asistencia');if(pendingExits.length===1){const match=status.workers?.find(w=>w.name===pendingExits[0]);if(match)setWorker(match.id)}}}>Volver a asistencia</button>
+  <button className="warning-continue" disabled={busy} onClick={()=>void close(true)}>Continuar con el cierre</button>
+ </dialog>
  <footer>GRAFIPLOT · Los registros se guardan en Supabase.</footer></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>);

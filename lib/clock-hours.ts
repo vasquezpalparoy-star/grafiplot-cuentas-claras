@@ -27,3 +27,7 @@ export function clockRuns(marks:ClockMark[],fallbackDate=''):ClockRun[]{
 export function formatMinutes(minutes:number){
   return `${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,'0')} min`;
 }
+
+export function pendingExitWorkers(marks:ClockMark[],shift:number):string[]{
+  return [...new Set(clockRuns(marks.filter(m=>m.shift===shift)).filter(r=>r.minutes===null).map(r=>r.workerId))];
+}

@@ -15,3 +15,9 @@ nav.work-tabs button{font-size:clamp(.83rem,3.6vw,1rem);min-height:58px;border:1
 .mark-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .mark-buttons .mark-exit{border:2px solid #c41434;background:white;color:#a91630}
 .work-hours{display:flex;gap:6px 18px;flex-wrap:wrap;background:#f6f3f4;border-radius:10px;padding:12px;font-size:.93rem}.work-hours>strong{width:100%}
+
+.close-warning{width:min(calc(100% - 28px),440px);border:1px solid #e9d4ae;border-radius:20px;padding:24px;color:#28232a;box-shadow:0 12px 54px #1c0d1340}
+.close-warning::backdrop{background:#161012a6}.close-warning h2{font-size:1.3rem;margin:14px 0 6px}
+.close-warning p{margin:0 0 20px}.close-warning ul{margin:10px 0;padding-left:22px}
+.close-warning .warning-icon{display:grid;place-items:center;width:45px;height:45px;background:#ffdc75;color:#653900;font-weight:900;font-size:24px;border-radius:50%}
+.close-warning .warning-continue{margin-top:10px;background:#fff;color:#a91630;border:2px solid #c41434}
