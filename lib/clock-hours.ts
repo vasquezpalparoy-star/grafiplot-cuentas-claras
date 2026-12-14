@@ -1,4 +1,4 @@
-export type ClockMark = {workerId:string; shift:number; event:string; time:string; date?:string; at?:string};
+export type ClockMark = {workerId:string; shift:number; event:string; time:string; date?:string; at?:string; correctionReason?:string};
 export type ClockRun = {workerId:string; shift:number; date:string; entry?:ClockMark; exit?:ClockMark; minutes:number|null};
 function minuteOfDay(time:string){
   const m=/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(time);

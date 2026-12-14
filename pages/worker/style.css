@@ -21,3 +21,8 @@ nav.work-tabs button{font-size:clamp(.83rem,3.6vw,1rem);min-height:58px;border:1
 .close-warning p{margin:0 0 20px}.close-warning ul{margin:10px 0;padding-left:22px}
 .close-warning .warning-icon{display:grid;place-items:center;width:45px;height:45px;background:#ffdc75;color:#653900;font-weight:900;font-size:24px;border-radius:50%}
 .close-warning .warning-continue{margin-top:10px;background:#fff;color:#a91630;border:2px solid #c41434}
+
+.pin-dialog .pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.pin-dialog .pin-keys button{background:#efe9ed;color:#312632;min-height:42px;padding:8px;margin:0}
+.pin-dialog .pin-keys button:nth-child(10){grid-column:2}
+.pin-dialog input{text-align:center;font-size:1.4rem;letter-spacing:.4em}

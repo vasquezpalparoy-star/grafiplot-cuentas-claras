@@ -135,6 +135,21 @@ export async function apiFetch(path:string,init:RequestInit={}):Promise<Response
         return json(await accessStatus());
       }
     }
+    if(path==='/api/staff-pin'&&init.method==='POST'){
+      const {worker,pin}=JSON.parse(String(init.body||'{}'));
+      if(typeof worker!=='string'||typeof pin!=='string'||!/^\d{4}$/.test(pin))return fail('El PIN debe tener cuatro números.');
+      return json(await rpc('owner_staff_pin',{p_worker:worker,p_pin:pin}));
+    }
+    if(path==='/api/staff-correction'&&init.method==='POST'){
+      const {worker,date,shift,time,reason}=JSON.parse(String(init.body||'{}'));
+      if(typeof worker!=='string'||typeof date!=='string'||![1,2].includes(shift)||typeof time!=='string'||typeof reason!=='string'||reason.trim().length<5)return fail('Completa la salida y el motivo.');
+      return json(await rpc('owner_correct_exit',{p_worker:worker,p_date:date,p_shift:shift,p_time:time,p_reason:reason.trim()}));
+    }
+    if(path==='/api/clock-hours'&&init.method==='POST'){
+      const {since,date}=JSON.parse(String(init.body||'{}'));
+      if(typeof since!=='string'||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(since)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return fail('Fecha inválida.');
+      return json(await rpc('owner_clock_hours',{p_since:since,p_date:date}));
+    }
     if(path==='/api/state'){
       if(!init.method||init.method==='GET'){
         let response=await dataRequest('select=revision,data&id=eq.1');
