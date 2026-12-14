@@ -135,6 +135,11 @@ export async function apiFetch(path:string,init:RequestInit={}):Promise<Response
         return json(await accessStatus());
       }
     }
+    if(path==='/api/clock-hours'&&init.method==='POST'){
+      const {since,date}=JSON.parse(String(init.body||'{}'));
+      if(typeof since!=='string'||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(since)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return fail('Fecha inválida.');
+      return json(await rpc('owner_clock_hours',{p_since:since,p_date:date}));
+    }
     if(path==='/api/state'){
       if(!init.method||init.method==='GET'){
         let response=await dataRequest('select=revision,data&id=eq.1');
