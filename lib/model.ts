@@ -11,7 +11,8 @@ export type Settings = { weekStart:number; shift1Start:string; shift2Start:strin
 export type Audit = { id:string; at:string; action:string; entity:string; recordId:string; before:unknown; after:unknown; note:string };
 export type FixedExpense = {id:string;concept:string;amount:number;day:number;startDate:string;active:boolean;frequency?:'diario'|'mensual'};
 export type Reminder = {id:string;concept:string;dueDate:string;done:boolean};
-export type State = {fixedExpenses?:FixedExpense[]; reminders?:Reminder[]; revision:number; settings:Settings; workers:Worker[]; attendance:Attendance[]; entries:Entry[]; yape:Yape[]; sources:Source[]; shifts:CashShift[]; audit:Audit[]; demo:boolean };
+export type A6Receivable = {id:string; date:string; customer:string; total:number; paid:number};
+export type State = {a6Receivables?:Record<string,A6Receivable>;fixedExpenses?:FixedExpense[]; reminders?:Reminder[]; revision:number; settings:Settings; workers:Worker[]; attendance:Attendance[]; entries:Entry[]; yape:Yape[]; sources:Source[]; shifts:CashShift[]; audit:Audit[]; demo:boolean };
 export const uid = () => crypto.randomUUID();
 export const todayLima = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const fmt = (n:number) => 'S/ '+(Number(n)||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
