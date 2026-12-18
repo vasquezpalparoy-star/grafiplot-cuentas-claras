@@ -1,7 +1,7 @@
 import {round, type State} from '../lib/model';
 
 // Separate reporting windows. Never rewrite or delete any recorded transaction.
-export const INICIO_CAJA = '2026-12-18';
+export const INICIO_CAJA = '2026-12-17';
 export const diaAnterior = (date:string) => {
  const d=new Date(date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10);
 };
