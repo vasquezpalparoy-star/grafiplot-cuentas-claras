@@ -135,6 +135,11 @@ export async function apiFetch(path:string,init:RequestInit={}):Promise<Response
         return json(await accessStatus());
       }
     }
+    if(path==='/api/personal/semana'&&init.method==='POST'){
+      const request=JSON.parse(String(init.body||'{}')) as {p_from?:string;p_to?:string};
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(request.p_from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(request.p_to||''))return fail('Elige una semana válida.');
+      return json(await rpc('attendance_week',{p_from:request.p_from,p_to:request.p_to}));
+    }
     if(path==='/api/state'){
       if(!init.method||init.method==='GET'){
         let response=await dataRequest('select=revision,data&id=eq.1');
